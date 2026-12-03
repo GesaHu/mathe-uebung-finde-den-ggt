@@ -679,10 +679,24 @@ footer { margin-top: 24px; }
     renderDynamic();
   }
 
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (let d = 2; d <= Math.sqrt(n); d++) {
+      if (n % d === 0) return false;
+    }
+    return true;
+  }
+  
   function newTask() {
-    const a = 1 + Math.floor(Math.random() * max);
-    let b = 1 + Math.floor(Math.random() * (max - 1));
-    if (b >= a) b++;
+    let a;
+    do {
+      a = 1 + Math.floor(Math.random() * max);
+    } while (isPrime(a));
+
+    let b;
+    do {
+      b = 1 + Math.floor(Math.random() * max);
+    } while (isPrime(b) || b === a);
 
     task = { a, b };
     attempts = 0;
