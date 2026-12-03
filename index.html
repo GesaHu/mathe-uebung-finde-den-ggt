@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finde den ggT!</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f5ef;
+  --panel: #ffffff;
+  --text: #202820;
+  --muted: #4d584d;
+  --line: #697669;
+  --accent: #285836;
+  --on-accent: #ffffff;
+  --soft: #e8efe5;
+  --focus: #6b4800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171c18;
+    --panel: #222a23;
+    --text: #f1f3e9;
+    --muted: #c4ccbe;
+    --line: #a0ad9b;
+    --accent: #c3dfa9;
+    --on-accent: #182415;
+    --soft: #303e2d;
+    --focus: #ffda80;
+  }
+}
+* { box-sizing: border-box; }
+html { font-size: 20px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.55;
+}
+main { max-width: 920px; margin: auto; padding: 24px 20px 48px; }
+header { margin-bottom: 24px; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.2; margin: 20px 0; }
+h2 { font-size: 1.3rem; margin: 0 0 16px; }
+h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+p { margin: 12px 0; }
+.card {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(20px, 4vw, 32px);
+  margin-top: 24px;
+}
+label { display: block; font-weight: 650; margin-bottom: 8px; }
+input, select, button {
+  font: inherit;
+  min-height: 52px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  max-width: 100%;
+}
+input, select { color: var(--text); background: var(--panel); }
+input { width: 12rem; }
+select { width: 100%; }
+.language { max-width: 25rem; }
+button {
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 700;
+  white-space: normal;
+}
+button.secondary {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line);
+}
+button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+button:disabled { cursor: default; }
+input:disabled { opacity: 1; background: var(--soft); color: var(--text); }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; }
+.hint { color: var(--muted); font-size: 0.95rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
+.numbers {
+  display: flex;
+  direction: ltr;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin: 24px 0;
+}
+.number {
+  background: var(--soft);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  min-width: 110px;
+  padding: 10px 22px;
+  text-align: center;
+  font-size: clamp(2.2rem, 9vw, 3.5rem);
+  font-weight: 750;
+}
+.feedback, .cluebox {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--soft);
+  border-inline-start: 6px solid var(--accent);
+  border-radius: 8px;
+}
+.feedback h2, .cluebox h2 { margin-bottom: 8px; }
+.error { margin-top: 12px; font-weight: 650; }
+.divisors {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+.divisors li {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 14px;
+  min-width: 48px;
+  text-align: center;
+}
+[hidden] { display: none !important; }
+footer { margin-top: 24px; }
+@media (max-width: 420px) {
+  main { padding-inline: 12px; }
+  .actions button { width: 100%; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="language">
+      <label id="languageLabel" for="language"></label>
+      <select id="language">
+        <option value="de" lang="de">Deutsch</option>
+        <option value="en" lang="en">English</option>
+        <option value="tr" lang="tr">Türkçe</option>
+        <option value="ru" lang="ru">Русский</option>
+        <option value="uk" lang="uk">Українська</option>
+        <option value="ar" lang="ar" dir="rtl">العربية</option>
+      </select>
+    </div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <p id="instructions" class="hint"></p>
+  </header>
+
+  <section id="setup" class="card" aria-labelledby="setupTitle">
+    <h2 id="setupTitle"></h2>
+    <form id="setupForm" novalidate>
+      <label id="limitLabel" for="limit"></label>
+      <input id="limit" type="text" inputmode="numeric" autocomplete="off"
+        spellcheck="false" maxlength="12" aria-describedby="limitHelp limitError">
+      <p id="limitHelp" class="hint"></p>
+      <p id="limitError" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="start" type="submit"></button>
+        <button id="cancel" class="secondary" type="button" hidden></button>
+      </div>
+    </form>
+  </section>
+
+  <section id="exercise" class="card" aria-labelledby="exerciseTitle" hidden>
+    <h2 id="exerciseTitle" tabindex="-1"></h2>
+    <p id="rangeInfo" class="hint"></p>
+    <p id="attemptInfo" class="hint" aria-live="polite"></p>
+    <div class="numbers" role="group" aria-labelledby="exerciseTitle">
+      <span id="numberA" class="number"></span>
+      <span id="numberB" class="number"></span>
+    </div>
+
+    <form id="answerForm" novalidate>
+      <label id="answerLabel" for="answer"></label>
+      <input id="answer" type="text" inputmode="numeric" autocomplete="off"
+        spellcheck="false" maxlength="12" aria-describedby="answerHelp answerError">
+      <p id="answerHelp" class="hint"></p>
+      <p id="answerError" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="check" type="submit"></button>
+        <button id="hintButton" class="secondary" type="button"></button>
+      </div>
+    </form>
+
+    <section id="clueBox" class="cluebox" aria-live="polite" aria-atomic="false" hidden>
+      <h2 id="clueTitle"></h2>
+      <div id="clueLists"></div>
+    </section>
+
+    <section id="result" class="feedback" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <h2 id="resultTitle"></h2>
+      <p id="resultExplanation"></p>
+      <p id="motivation"></p>
+      <div id="finalLists" hidden>
+        <h3 id="aDivisorsLabel"></h3>
+        <ul id="aDivisors" class="divisors"></ul>
+        <h3 id="bDivisorsLabel"></h3>
+        <ul id="bDivisors" class="divisors"></ul>
+        <h3 id="commonDivisorsLabel"></h3>
+        <ul id="commonDivisors" class="divisors"></ul>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="next" type="button" hidden></button>
+      <button id="changeRange" type="button" class="secondary"></button>
+    </div>
+  </section>
+  <footer><p id="privacy" class="hint"></p></footer>
+</main>
+
+<script>
+"use strict";
+(() => {
+  const texts = {
+    de: {
+      language: "Sprache",
+      title: "Finde den ggT!",
+      intro: "Finde zu zwei verschiedenen Zahlen den grössten gemeinsamen Teiler (ggT). Das ist die grösste Zahl, durch die sich beide Zahlen ohne Rest teilen lassen.",
+      instructions: "Wähle zuerst den Zahlenbereich. Du hast bis zu drei Versuche. Ein Tipp vor der ersten Antwort zeigt die Teiler einer zufällig gewählten Zahl und reduziert die Zahl der Versuche auf zwei.",
+      setupTitle: "Zahlenbereich wählen",
+      limitLabel: "Von 1 bis einschliesslich …",
+      limitHelp: "Gib eine ganze Zahl von 10 bis 100 ein.",
+      limitError: "Das klappt gleich: Gib als Ende bitte eine ganze Zahl von 10 bis 100 ein.",
+      start: "Aufgabe starten",
+      cancel: "Zurück zur Aufgabe",
+      exerciseTitle: "Wie lautet der ggT dieser beiden Zahlen?",
+      range: "Dein Zahlenbereich: 1 bis {max}, jeweils einschliesslich.",
+      attempts: "Versuch {current} von {total}. Noch möglich: {remaining}.",
+      answerLabel: "Deine Antwort: der grösste gemeinsame Teiler",
+      answerHelp: "Gib eine positive ganze Zahl ein. Ein ungültiger Eintrag zählt nicht als Versuch.",
+      answerError: "Das ist noch keine gültige Antwort. Gib bitte eine positive ganze Zahl ein, zum Beispiel 1.",
+      check: "Antwort prüfen",
+      hintBefore: "Tipp holen",
+      hintAfter: "Tipp holen – danach noch ein Versuch",
+      clueTitle: "Teiler-Hinweis",
+      clueFor: "Teiler von {n}:",
+      correct: "✅ Richtig!",
+      wrongContinue: "🧩 Noch nicht richtig.",
+      wrongFinal: "🧩 Noch nicht richtig – die Aufgabe ist abgeschlossen.",
+      entered: "Deine Antwort war {answer}.",
+      solution: "Der ggT von {a} und {b} ist {g}.",
+      remainingPrompt: "Du kannst es noch einmal versuchen.",
+      choicePrompt: "Du kannst direkt noch einmal antworten oder dir einen Tipp holen. Nach dem Tipp bleibt ein Versuch.",
+      good: "Prima! Du hast den grössten gemeinsamen Teiler gefunden.",
+      encourage: "Du kannst aus den Hinweisen lernen und es noch einmal versuchen.",
+      finalEncourage: "Danke fürs Ausprobieren! Vergleiche die Teiler mit der Lösung.",
+      aDivisors: "Teiler von {n}:",
+      bDivisors: "Teiler von {n}:",
+      commonDivisors: "Gemeinsame Teiler – aufsteigend:",
+      next: "Neue Aufgabe",
+      changeRange: "Zahlenbereich ändern",
+      privacy: "Ohne Anmeldung, ohne Töne, ohne Internet. Nur Sprache und Bereichsende werden nach Möglichkeit auf diesem Gerät gespeichert. Antworten werden nicht gespeichert."
+    },
+    en: {
+      language: "Language",
+      title: "Find the GCD!",
+      intro: "Find the greatest common divisor (GCD) of two different numbers. It is the largest number that divides both numbers without a remainder.",
+      instructions: "Choose the number range first. You have up to three attempts. A hint before your first answer shows the divisors of a randomly selected number and reduces your attempts to two.",
+      setupTitle: "Choose the number range",
+      limitLabel: "From 1 to … inclusive",
+      limitHelp: "Enter a whole number from 10 to 100.",
+      limitError: "Almost there! Enter a whole number from 10 to 100 as the upper limit.",
+      start: "Start problem",
+      cancel: "Return to problem",
+      exerciseTitle: "What is the GCD of these two numbers?",
+      range: "Your number range: 1 to {max}, inclusive.",
+      attempts: "Attempt {current} of {total}. Remaining: {remaining}.",
+      answerLabel: "Your answer: the greatest common divisor",
+      answerHelp: "Enter a positive whole number. An invalid entry does not count as an attempt.",
+      answerError: "That is not a valid answer yet. Enter a positive whole number, for example 1.",
+      check: "Check answer",
+      hintBefore: "Get a hint",
+      hintAfter: "Get a hint – one attempt will remain",
+      clueTitle: "Divisor hint",
+      clueFor: "Divisors of {n}:",
+      correct: "✅ Correct!",
+      wrongContinue: "🧩 Not quite yet.",
+      wrongFinal: "🧩 Not quite – the problem is complete.",
+      entered: "Your answer was {answer}.",
+      solution: "The GCD of {a} and {b} is {g}.",
+      remainingPrompt: "You can try once more.",
+      choicePrompt: "You can answer again now or get a hint. After the hint, one attempt will remain.",
+      good: "Great work! You found the greatest common divisor.",
+      encourage: "Use the clues to learn and try again.",
+      finalEncourage: "Thanks for trying! Compare the divisors with the answer.",
+      aDivisors: "Divisors of {n}:",
+      bDivisors: "Divisors of {n}:",
+      commonDivisors: "Common divisors, in ascending order:",
+      next: "New problem",
+      changeRange: "Change number range",
+      privacy: "No sign-in, sounds, or internet required. Only the language and upper limit may be saved on this device. Answers are not saved."
+    },
+    tr: {
+      language: "Dil",
+      title: "EBOB’u bul!",
+      intro: "İki farklı sayının en büyük ortak bölenini (EBOB) bul. Bu, her iki sayıyı da kalansız bölen en büyük sayıdır.",
+      instructions: "Önce sayı aralığını seç. En fazla üç deneme hakkın var. İlk cevaptan önce ipucu alırsan rastgele seçilen bir sayının bölenleri gösterilir ve deneme hakkın ikiye düşer.",
+      setupTitle: "Sayı aralığını seç",
+      limitLabel: "1’den şu sayıya kadar (bu sayı dâhil):",
+      limitHelp: "10 ile 100 arasında bir tam sayı gir.",
+      limitError: "Az kaldı! Üst sınır için 10 ile 100 arasında bir tam sayı gir.",
+      start: "Soruyu başlat",
+      cancel: "Soruya dön",
+      exerciseTitle: "Bu iki sayının EBOB’u kaçtır?",
+      range: "Sayı aralığın: 1–{max}, sınırlar dâhil.",
+      attempts: "{total} denemeden {current}. Kalan: {remaining}.",
+      answerLabel: "Cevabın: en büyük ortak bölen",
+      answerHelp: "Pozitif bir tam sayı gir. Geçersiz giriş deneme sayılmaz.",
+      answerError: "Henüz geçerli bir cevap değil. Lütfen pozitif bir tam sayı gir, örneğin 1.",
+      check: "Cevabı kontrol et",
+      hintBefore: "İpucu al",
+      hintAfter: "İpucu al – sonra bir deneme kalır",
+      clueTitle: "Bölen ipucu",
+      clueFor: "{n} sayısının bölenleri:",
+      correct: "✅ Doğru!",
+      wrongContinue: "🧩 Henüz doğru değil.",
+      wrongFinal: "🧩 Henüz doğru değil – soru tamamlandı.",
+      entered: "Cevabın: {answer}.",
+      solution: "{a} ve {b} sayılarının EBOB’u {g}.",
+      remainingPrompt: "Bir kez daha deneyebilirsin.",
+      choicePrompt: "Şimdi tekrar cevap verebilir veya ipucu alabilirsin. İpucundan sonra bir deneme kalır.",
+      good: "Harika! En büyük ortak böleni buldun.",
+      encourage: "İpuçlarından öğrenip tekrar deneyebilirsin.",
+      finalEncourage: "Denediğin için teşekkürler! Bölenleri cevapla karşılaştır.",
+      aDivisors: "{n} sayısının bölenleri:",
+      bDivisors: "{n} sayısının bölenleri:",
+      commonDivisors: "Küçükten büyüğe ortak bölenler:",
+      next: "Yeni soru",
+      changeRange: "Sayı aralığını değiştir",
+      privacy: "Kayıt, ses veya internet gerekmez. Mümkünse yalnızca dil ve üst sınır bu cihazda saklanır. Cevaplar saklanmaz."
+    },
+    ru: {
+      language: "Язык",
+      title: "Найди НОД!",
+      intro: "Найди наибольший общий делитель (НОД) двух разных чисел. Это наибольшее число, на которое оба числа делятся без остатка.",
+      instructions: "Сначала выбери диапазон чисел. У тебя до трёх попыток. Подсказка до первого ответа показывает делители случайно выбранного числа и сокращает число попыток до двух.",
+      setupTitle: "Выбери диапазон чисел",
+      limitLabel: "От 1 до … включительно",
+      limitHelp: "Введи целое число от 10 до 100.",
+      limitError: "Всё получится! Введи для верхней границы целое число от 10 до 100.",
+      start: "Начать задание",
+      cancel: "Вернуться к заданию",
+      exerciseTitle: "Чему равен НОД этих двух чисел?",
+      range: "Твой диапазон: от 1 до {max} включительно.",
+      attempts: "Попытка {current} из {total}. Осталось: {remaining}.",
+      answerLabel: "Твой ответ: наибольший общий делитель",
+      answerHelp: "Введи положительное целое число. Неверный формат не считается попыткой.",
+      answerError: "Это ещё не правильный формат ответа. Введи положительное целое число, например 1.",
+      check: "Проверить ответ",
+      hintBefore: "Получить подсказку",
+      hintAfter: "Получить подсказку – останется одна попытка",
+      clueTitle: "Подсказка с делителями",
+      clueFor: "Делители числа {n}:",
+      correct: "✅ Верно!",
+      wrongContinue: "🧩 Пока неверно.",
+      wrongFinal: "🧩 Пока неверно – задание завершено.",
+      entered: "Твой ответ: {answer}.",
+      solution: "НОД чисел {a} и {b} равен {g}.",
+      remainingPrompt: "Ты можешь попробовать ещё раз.",
+      choicePrompt: "Можно сразу ответить ещё раз или получить подсказку. После подсказки останется одна попытка.",
+      good: "Отлично! Ты нашёл наибольший общий делитель.",
+      encourage: "Используй подсказки, чтобы разобраться, и попробуй ещё раз.",
+      finalEncourage: "Спасибо за попытку! Сравни делители с ответом.",
+      aDivisors: "Делители числа {n}:",
+      bDivisors: "Делители числа {n}:",
+      commonDivisors: "Все общие делители по возрастанию:",
+      next: "Новое задание",
+      changeRange: "Изменить диапазон",
+      privacy: "Без регистрации, звуков и интернета. По возможности на этом устройстве сохраняются только язык и верхняя граница. Ответы не сохраняются."
+    },
+    uk: {
+      language: "Мова",
+      title: "Знайди НСД!",
+      intro: "Знайди найбільший спільний дільник (НСД) двох різних чисел. Це найбільше число, на яке обидва числа діляться без остачі.",
+      instructions: "Спочатку вибери діапазон чисел. У тебе до трьох спроб. Підказка до першої відповіді показує дільники випадково вибраного числа та скорочує кількість спроб до двох.",
+      setupTitle: "Вибери діапазон чисел",
+      limitLabel: "Від 1 до … включно",
+      limitHelp: "Введи ціле число від 10 до 100.",
+      limitError: "Усе вийде! Введи для верхньої межі ціле число від 10 до 100.",
+      start: "Почати завдання",
+      cancel: "Повернутися до завдання",
+      exerciseTitle: "Чому дорівнює НСД цих двох чисел?",
+      range: "Твій діапазон: від 1 до {max} включно.",
+      attempts: "Спроба {current} з {total}. Залишилося: {remaining}.",
+      answerLabel: "Твоя відповідь: найбільший спільний дільник",
+      answerHelp: "Введи додатне ціле число. Некоректне введення не рахується як спроба.",
+      answerError: "Це ще не коректна відповідь. Введи додатне ціле число, наприклад 1.",
+      check: "Перевірити відповідь",
+      hintBefore: "Отримати підказку",
+      hintAfter: "Отримати підказку – залишиться одна спроба",
+      clueTitle: "Підказка з дільниками",
+      clueFor: "Дільники числа {n}:",
+      correct: "✅ Правильно!",
+      wrongContinue: "🧩 Поки що неправильно.",
+      wrongFinal: "🧩 Поки що неправильно – завдання завершено.",
+      entered: "Твоя відповідь: {answer}.",
+      solution: "НСД чисел {a} і {b} дорівнює {g}.",
+      remainingPrompt: "Ти можеш спробувати ще раз.",
+      choicePrompt: "Можна одразу відповісти ще раз або отримати підказку. Після підказки залишиться одна спроба.",
+      good: "Чудово! Ти знайшов найбільший спільний дільник.",
+      encourage: "Використай підказки, щоб розібратися, і спробуй ще раз.",
+      finalEncourage: "Дякую за спробу! Порівняй дільники з відповіддю.",
+      aDivisors: "Дільники числа {n}:",
+      bDivisors: "Дільники числа {n}:",
+      commonDivisors: "Усі спільні дільники за зростанням:",
+      next: "Нове завдання",
+      changeRange: "Змінити діапазон",
+      privacy: "Без реєстрації, звуків та інтернету. За можливості на цьому пристрої зберігаються лише мова та верхня межа. Відповіді не зберігаються."
+    },
+    ar: {
+      language: "اللغة",
+      title: "أوجد القاسم المشترك الأكبر!",
+      intro: "أوجد القاسم المشترك الأكبر لعددين مختلفين. وهو أكبر عدد يقسم كلا العددين دون باقٍ.",
+      instructions: "اختر مجال الأعداد أولًا. لديك ثلاث محاولات كحد أقصى. إذا طلبت تلميحًا قبل إجابتك الأولى، فستظهر قواسم عدد مختار عشوائيًا ويصبح لديك محاولتان فقط.",
+      setupTitle: "اختر مجال الأعداد",
+      limitLabel: "من 1 إلى العدد التالي، شاملًا الطرفين:",
+      limitHelp: "أدخل عددًا صحيحًا من 10 إلى 100.",
+      limitError: "ستنجح! أدخل للحد الأعلى عددًا صحيحًا من 10 إلى 100.",
+      start: "ابدأ المسألة",
+      cancel: "العودة إلى المسألة",
+      exerciseTitle: "ما القاسم المشترك الأكبر لهذين العددين؟",
+      range: "مجال الأعداد: من 1 إلى {max}، شاملًا الطرفين.",
+      attempts: "المحاولة {current} من {total}. المتبقي: {remaining}.",
+      answerLabel: "إجابتك: القاسم المشترك الأكبر",
+      answerHelp: "أدخل عددًا صحيحًا موجبًا. الإدخال غير الصحيح لا يُحسب محاولة.",
+      answerError: "لم تُسجل إجابة صالحة بعد. أدخل عددًا صحيحًا موجبًا، مثل 1.",
+      check: "تحقق من الإجابة",
+      hintBefore: "اطلب تلميحًا",
+      hintAfter: "اطلب تلميحًا – ستتبقى محاولة واحدة",
+      clueTitle: "تلميح القواسم",
+      clueFor: "قواسم العدد {n}:",
+      correct: "✅ إجابة صحيحة!",
+      wrongContinue: "🧩 ليست صحيحة بعد.",
+      wrongFinal: "🧩 ليست صحيحة – انتهت المسألة.",
+      entered: "إجابتك كانت {answer}.",
+      solution: "القاسم المشترك الأكبر للعددين {a} و{b} هو {g}.",
+      remainingPrompt: "يمكنك المحاولة مرة أخرى.",
+      choicePrompt: "يمكنك الإجابة مرة أخرى الآن أو طلب تلميح. بعد التلميح ستتبقى محاولة واحدة.",
+      good: "أحسنت! لقد وجدت القاسم المشترك الأكبر.",
+      encourage: "استفد من التلميحات وحاول مرة أخرى.",
+      finalEncourage: "شكرًا على المحاولة! قارن القواسم بالإجابة.",
+      aDivisors: "قواسم العدد {n}:",
+      bDivisors: "قواسم العدد {n}:",
+      commonDivisors: "جميع القواسم المشتركة بترتيب تصاعدي:",
+      next: "مسألة جديدة",
+      changeRange: "تغيير مجال الأعداد",
+      privacy: "دون تسجيل أو أصوات أو إنترنت. تُحفظ اللغة والحد الأعلى فقط على هذا الجهاز إن أمكن. لا تُحفظ الإجابات."
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const storageKey = "finde-den-ggt-settings-v2";
+  let saved = {};
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    if (data && typeof data === "object") saved = data;
+  } catch (_) {
+    saved = {};
+  }
+
+  let lang = Object.prototype.hasOwnProperty.call(texts, saved.lang) ? saved.lang : "de";
+  let max = Number.isInteger(saved.max) && saved.max >= 10 && saved.max <= 100 ? saved.max : null;
+  let task = null;
+  let attempts = 0;
+  let maxAttempts = 3;
+  let initialHintNumber = null;
+  let lateHintUsed = false;
+  let clues = [];
+  let finished = false;
+  let lastOutcome = null;
+  let submitted = null;
+  let setupError = false;
+  let answerError = false;
+
+  $("limit").value = max === null ? "" : String(max);
+  $("language").value = lang;
+
+  function t(key, values = {}) {
+    return texts[lang][key].replace(/\{(\w+)\}/g, (_, name) =>
+      "\u2068" + String(values[name]) + "\u2069"
+    );
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ lang, max }));
+    } catch (_) {
+      // Die App funktioniert auch ohne verfügbaren lokalen Speicher.
+    }
+  }
+
+  function integerFrom(value) {
+    const normalized = value.trim()
+      .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06F0));
+    if (!/^[0-9]+$/.test(normalized)) return null;
+    const n = Number(normalized);
+    return Number.isSafeInteger(n) ? n : null;
+  }
+
+  function gcd(a, b) {
+    while (b !== 0) {
+      const remainder = a % b;
+      a = b;
+      b = remainder;
+    }
+    return a;
+  }
+
+  function divisors(n) {
+    const result = [];
+    for (let d = 1; d <= n; d++) {
+      if (n % d === 0) result.push(d);
+    }
+    return result;
+  }
+
+  function commonDivisors(a, b) {
+    return divisors(a).filter(d => b % d === 0);
+  }
+
+  function fillList(list, values) {
+    list.replaceChildren();
+    for (const value of values) {
+      const item = document.createElement("li");
+      item.textContent = String(value);
+      list.appendChild(item);
+    }
+  }
+
+  function addClue(number) {
+    if (!clues.includes(number)) clues.push(number);
+  }
+
+  function renderErrors() {
+    $("limitError").textContent = t("limitError");
+    $("limitError").hidden = !setupError;
+    $("limit").setAttribute("aria-invalid", String(setupError));
+
+    $("answerError").textContent = t("answerError");
+    $("answerError").hidden = !answerError;
+    $("answer").setAttribute("aria-invalid", String(answerError));
+  }
+
+  function renderClues() {
+    const box = $("clueBox");
+    const listContainer = $("clueLists");
+    listContainer.replaceChildren();
+
+    if (!task || clues.length === 0) {
+      box.hidden = true;
+      return;
+    }
+
+    $("clueTitle").textContent = t("clueTitle");
+    for (const number of clues) {
+      const heading = document.createElement("h3");
+      heading.textContent = t("clueFor", { n: number });
+      const list = document.createElement("ul");
+      list.className = "divisors";
+      fillList(list, divisors(number));
+      listContainer.append(heading, list);
+    }
+    box.hidden = false;
+  }
+
+  function renderFinalLists() {
+    $("aDivisorsLabel").textContent = t("aDivisors", { n: task.a });
+    $("bDivisorsLabel").textContent = t("bDivisors", { n: task.b });
+    $("commonDivisorsLabel").textContent = t("commonDivisors");
+    fillList($("aDivisors"), divisors(task.a));
+    fillList($("bDivisors"), divisors(task.b));
+    fillList($("commonDivisors"), commonDivisors(task.a, task.b));
+  }
+
+  function renderResult() {
+    if (!task || (!finished && lastOutcome !== "wrong")) {
+      $("result").hidden = true;
+      return;
+    }
+
+    $("result").hidden = false;
+    $("finalLists").hidden = !finished;
+
+    if (finished && lastOutcome === "correct") {
+      $("resultTitle").textContent = t("correct");
+      $("resultExplanation").textContent =
+        t("entered", { answer: submitted }) + " " +
+        t("solution", { a: task.a, b: task.b, g: gcd(task.a, task.b) });
+      $("motivation").textContent = t("good");
+      renderFinalLists();
+      return;
+    }
+
+    if (finished) {
+      $("resultTitle").textContent = t("wrongFinal");
+      $("resultExplanation").textContent =
+        t("entered", { answer: submitted }) + " " +
+        t("solution", { a: task.a, b: task.b, g: gcd(task.a, task.b) });
+      $("motivation").textContent = t("finalEncourage");
+      renderFinalLists();
+      return;
+    }
+
+    $("resultTitle").textContent = t("wrongContinue");
+    $("resultExplanation").textContent = t("entered", { answer: submitted });
+    $("motivation").textContent =
+      attempts === 1 && !initialHintNumber
+        ? t("choicePrompt")
+        : t("remainingPrompt");
+  }
+
+  function renderDynamic() {
+    if (task) {
+      $("rangeInfo").textContent = t("range", { max });
+      $("attemptInfo").textContent = t("attempts", {
+        current: attempts,
+        total: maxAttempts,
+        remaining: Math.max(0, maxAttempts - attempts)
+      });
+    }
+
+    $("answer").disabled = finished;
+    $("check").hidden = finished;
+    $("hintButton").hidden =
+      finished ||
+      initialHintNumber !== null ||
+      lateHintUsed ||
+      attempts > 1;
+
+    if (!finished && attempts === 0 && initialHintNumber === null) {
+      $("hintButton").textContent = t("hintBefore");
+    } else {
+      $("hintButton").textContent = t("hintAfter");
+    }
+
+    $("next").hidden = !finished;
+    renderErrors();
+    renderClues();
+    renderResult();
+  }
+
+  function translate() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = t("title");
+
+    const labels = {
+      languageLabel: "language",
+      title: "title",
+      intro: "intro",
+      instructions: "instructions",
+      setupTitle: "setupTitle",
+      limitLabel: "limitLabel",
+      limitHelp: "limitHelp",
+      start: "start",
+      cancel: "cancel",
+      exerciseTitle: "exerciseTitle",
+      answerLabel: "answerLabel",
+      answerHelp: "answerHelp",
+      check: "check",
+      changeRange: "changeRange",
+      next: "next",
+      privacy: "privacy"
+    };
+
+    for (const [id, key] of Object.entries(labels)) {
+      $(id).textContent = t(key);
+    }
+    renderDynamic();
+  }
+
+  function newTask() {
+    const a = 1 + Math.floor(Math.random() * max);
+    let b = 1 + Math.floor(Math.random() * (max - 1));
+    if (b >= a) b++;
+
+    task = { a, b };
+    attempts = 0;
+    maxAttempts = 3;
+    initialHintNumber = null;
+    lateHintUsed = false;
+    clues = [];
+    finished = false;
+    lastOutcome = null;
+    submitted = null;
+    answerError = false;
+
+    $("answer").value = "";
+    $("numberA").textContent = String(a);
+    $("numberB").textContent = String(b);
+    $("setup").hidden = true;
+    $("exercise").hidden = false;
+
+    renderDynamic();
+    $("exerciseTitle").focus();
+  }
+
+  $("language").addEventListener("change", () => {
+    lang = $("language").value;
+    translate();
+    saveSettings();
+  });
+
+  $("setupForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const value = integerFrom($("limit").value);
+    setupError = value === null || value < 10 || value > 100;
+    renderErrors();
+
+    if (setupError) {
+      $("limit").focus();
+      return;
+    }
+
+    max = value;
+    $("limit").value = String(max);
+    saveSettings();
+    newTask();
+  });
+
+  $("answerForm").addEventListener("submit", event => {
+    event.preventDefault();
+    if (!task || finished) return;
+
+    const value = integerFrom($("answer").value);
+    answerError = value === null || value < 1;
+    renderErrors();
+
+    if (answerError) {
+      $("answer").focus();
+      return;
+    }
+
+    submitted = value;
+    attempts++;
+    answerError = false;
+
+    if (value === gcd(task.a, task.b)) {
+      finished = true;
+      lastOutcome = "correct";
+    } else {
+      lastOutcome = "wrong";
+
+      if (attempts === 1) {
+        if (initialHintNumber !== null) {
+          addClue(initialHintNumber === task.a ? task.b : task.a);
+        } else {
+          addClue(task.a);
+        }
+      } else if (attempts === 2 && !lateHintUsed && initialHintNumber === null) {
+        addClue(task.b);
+      }
+
+      if (attempts >= maxAttempts) finished = true;
+    }
+
+    $("answer").value = "";
+    renderDynamic();
+
+    if (finished) {
+      $("next").focus();
+    } else {
+      $("answer").focus();
+    }
+  });
+
+  $("hintButton").addEventListener("click", () => {
+    if (!task || finished || initialHintNumber !== null || lateHintUsed) return;
+
+    if (attempts === 0) {
+      initialHintNumber = Math.random() < 0.5 ? task.a : task.b;
+      maxAttempts = 2;
+      addClue(initialHintNumber);
+    } else if (attempts === 1) {
+      // Tipp nach dem ersten Fehler: Die zweite Zahl wird gezeigt.
+      lateHintUsed = true;
+      maxAttempts = 2;
+      addClue(task.b);
+    }
+
+    renderDynamic();
+    $("answer").focus();
+  });
+
+  $("next").addEventListener("click", newTask);
+
+  $("changeRange").addEventListener("click", () => {
+    $("limit").value = max === null ? "" : String(max);
+    setupError = false;
+    renderErrors();
+    $("exercise").hidden = true;
+    $("setup").hidden = false;
+    $("cancel").hidden = false;
+    $("limit").focus();
+  });
+
+  $("cancel").addEventListener("click", () => {
+    if (!task) return;
+    $("setup").hidden = true;
+    $("exercise").hidden = false;
+    $("exerciseTitle").focus();
+  });
+
+  $("limit").addEventListener("input", () => {
+    if (setupError) {
+      setupError = false;
+      renderErrors();
+    }
+  });
+
+  $("answer").addEventListener("input", () => {
+    if (answerError) {
+      answerError = false;
+      renderErrors();
+    }
+  });
+
+  translate();
+})();
+</script>
+</body>
+</html>
