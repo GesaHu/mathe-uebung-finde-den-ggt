@@ -781,15 +781,12 @@ footer { margin-top: 24px; }
     $("answer").value = "";
     renderDynamic();
 
-   $("result").scrollIntoView({
-     behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-     block: "center"
-    });
     if (finished) {
-      $("resultTitle").focus({ preventScroll: true });
+      $("next").focus();
     } else {
-      $("answer").focus({ preventScroll: true });
+      $("answer").focus();
     }
+  });
 
   $("hintButton").addEventListener("click", () => {
     if (!task || finished || initialHintNumber !== null || lateHintUsed) return;
