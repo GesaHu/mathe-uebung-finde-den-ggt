@@ -191,7 +191,7 @@ footer { margin-top: 24px; }
     </form>
 
     <section id="clueBox" class="cluebox" aria-live="polite" aria-atomic="false" hidden>
-      <h2 id="clueTitle"></h2>
+      <h2 id="clueTitle" tabindex="-1"></h2>
       <div id="clueLists"></div>
     </section>
 
@@ -741,7 +741,7 @@ footer { margin-top: 24px; }
     if (setupError) {
       $("limit").focus();
       return;
-    }
+      }
 
     max = value;
     $("limit").value = String(max);
@@ -788,7 +788,16 @@ footer { margin-top: 24px; }
     $("answer").value = "";
     renderDynamic();
 
-    if (finished) {
+    if (lastOutcome === "wrong") {
+      const clueTitle = $("clueTitle");
+      clueTitle.focus({ preventScroll: true });
+        clueTitle.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start"
+      });
+    } else if (finished) {
       const resultTitle = $("resultTitle");
       resultTitle.focus({ preventScroll: true });
       resultTitle.scrollIntoView({
@@ -799,7 +808,7 @@ footer { margin-top: 24px; }
       });
     } else {
       $("answer").focus();
-    }
+}
   });
 
   $("hintButton").addEventListener("click", () => {
@@ -817,7 +826,14 @@ footer { margin-top: 24px; }
     }
 
     renderDynamic();
-    $("answer").focus();
+    const clueTitle = $("clueTitle");
+    clueTitle.focus({ preventScroll: true });
+    clueTitle.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start"
+    });
   });
 
   $("next").addEventListener("click", newTask);
