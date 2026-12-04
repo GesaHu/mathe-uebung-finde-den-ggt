@@ -788,16 +788,7 @@ footer { margin-top: 24px; }
     $("answer").value = "";
     renderDynamic();
 
-    if (lastOutcome === "wrong") {
-      const clueTitle = $("clueTitle");
-      clueTitle.focus({ preventScroll: true });
-        clueTitle.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-        block: "start"
-      });
-    } else if (finished) {
+    if (finished) {
       const resultTitle = $("resultTitle");
       resultTitle.focus({ preventScroll: true });
       resultTitle.scrollIntoView({
@@ -806,9 +797,18 @@ footer { margin-top: 24px; }
           : "smooth",
         block: "start"
       });
+    } else if (lastOutcome === "wrong") {
+      const clueTitle = $("clueTitle");
+      clueTitle.focus({ preventScroll: true });
+      clueTitle.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start"
+      });
     } else {
       $("answer").focus();
-}
+    }
   });
 
   $("hintButton").addEventListener("click", () => {
