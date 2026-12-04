@@ -196,7 +196,7 @@ footer { margin-top: 24px; }
     </section>
 
     <section id="result" class="feedback" role="status" aria-live="polite" aria-atomic="true" hidden>
-      <h2 id="resultTitle"></h2>
+      <h2 id="resultTitle" tabindex="-1"></h2>
       <p id="resultExplanation"></p>
       <p id="motivation"></p>
       <div id="finalLists" hidden>
@@ -782,7 +782,14 @@ footer { margin-top: 24px; }
     renderDynamic();
 
     if (finished) {
-      $("next").focus();
+      const resultTitle = $("resultTitle");
+      resultTitle.focus({ preventScroll: true });
+      resultTitle.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start"
+      });
     } else {
       $("answer").focus();
     }
