@@ -716,7 +716,14 @@ footer { margin-top: 24px; }
     $("exercise").hidden = false;
 
     renderDynamic();
-    $("exerciseTitle").focus();
+    const exerciseTitle = $("exerciseTitle");
+    exerciseTitle.focus({ preventScroll: true });
+    exerciseTitle.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start"
+    });
   }
 
   $("language").addEventListener("change", () => {
