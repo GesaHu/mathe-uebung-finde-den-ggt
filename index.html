@@ -105,12 +105,45 @@ input:disabled { opacity: 1; background: var(--soft); color: var(--text); }
 .feedback, .cluebox {
   margin-top: 24px;
   padding: 20px;
+  border-radius: 8px;
+}
+.feedback {
   background: var(--soft);
   border-inline-start: 6px solid var(--accent);
-  border-radius: 8px;
+}
+.cluebox {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-inline-start-width: 6px;
 }
 .feedback h2, .cluebox h2 { margin-bottom: 8px; }
 .error { margin-top: 12px; font-weight: 650; }
+.range-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 22rem;
+}
+.range-control input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  text-align: center;
+}
+.range-control button {
+  flex: 0 0 52px;
+  padding-inline: 8px;
+}
+.attempt-status { margin-top: 12px; }
+.attempt-status p { margin: 0 0 8px; }
+.attempt-meter { display: flex; gap: 6px; max-width: 8rem; }
+.attempt-meter span {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.attempt-meter span.available { background: var(--accent); }
 .divisors {
   display: flex;
   gap: 10px;
@@ -151,15 +184,22 @@ footer { margin-top: 24px; }
     </div>
     <h1 id="title"></h1>
     <p id="intro"></p>
-    <p id="instructions" class="hint"></p>
+    <details class="instructions">
+      <summary id="instructionsSummary"></summary>
+      <p id="instructions" class="hint"></p>
+    </details>
   </header>
 
   <section id="setup" class="card" aria-labelledby="setupTitle">
     <h2 id="setupTitle"></h2>
     <form id="setupForm" novalidate>
       <label id="limitLabel" for="limit"></label>
-      <input id="limit" type="text" inputmode="numeric" autocomplete="off"
-        spellcheck="false" maxlength="12" aria-describedby="limitHelp limitError">
+      <div class="range-control">
+        <button id="limitDecrease" class="secondary" type="button" aria-label="">−</button>
+        <input id="limit" type="text" inputmode="numeric" autocomplete="off"
+          spellcheck="false" maxlength="12" aria-describedby="limitHelp limitError">
+        <button id="limitIncrease" class="secondary" type="button" aria-label="">+</button>
+      </div>
       <p id="limitHelp" class="hint"></p>
       <p id="limitError" class="error" role="alert" hidden></p>
       <div class="actions">
@@ -172,7 +212,12 @@ footer { margin-top: 24px; }
   <section id="exercise" class="card" aria-labelledby="exerciseTitle" hidden>
     <h2 id="exerciseTitle" tabindex="-1"></h2>
     <p id="rangeInfo" class="hint"></p>
-    <p id="attemptInfo" class="hint" aria-live="polite"></p>
+    <div class="attempt-status">
+      <p id="attemptInfo" class="hint" aria-live="polite"></p>
+      <div id="attemptMeter" class="attempt-meter" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
     <div class="numbers" role="group" aria-labelledby="exerciseTitle">
       <span id="numberA" class="number"></span>
       <span id="numberB" class="number"></span>
@@ -190,11 +235,6 @@ footer { margin-top: 24px; }
       </div>
     </form>
 
-    <section id="clueBox" class="cluebox" aria-live="polite" aria-atomic="false" hidden>
-      <h2 id="clueTitle" tabindex="-1"></h2>
-      <div id="clueLists"></div>
-    </section>
-
     <section id="result" class="feedback" role="status" aria-live="polite" aria-atomic="true" hidden>
       <h2 id="resultTitle" tabindex="-1"></h2>
       <p id="resultExplanation"></p>
@@ -207,6 +247,11 @@ footer { margin-top: 24px; }
         <h3 id="commonDivisorsLabel"></h3>
         <ul id="commonDivisors" class="divisors"></ul>
       </div>
+    </section>
+
+    <section id="clueBox" class="cluebox" aria-live="polite" aria-atomic="false" hidden>
+      <h2 id="clueTitle" tabindex="-1"></h2>
+      <div id="clueLists"></div>
     </section>
 
     <div class="actions">
@@ -226,9 +271,12 @@ footer { margin-top: 24px; }
       title: "Finde den ggT!",
       intro: "Finde zu zwei verschiedenen Zahlen den grössten gemeinsamen Teiler (ggT). Das ist die grösste Zahl, durch die sich beide Zahlen ohne Rest teilen lassen.",
       instructions: "Wähle zuerst den Zahlenbereich. Du hast bis zu drei Versuche. Ein Tipp vor der ersten Antwort zeigt die Teiler einer zufällig gewählten Zahl und reduziert die Zahl der Versuche auf zwei.",
+      instructionsSummary: "So funktioniert’s",
       setupTitle: "Zahlenbereich wählen",
       limitLabel: "Von 1 bis einschliesslich …",
-      limitHelp: "Gib eine ganze Zahl von 10 bis 100 ein.",
+      decreaseLimit: "Obergrenze um eins verringern",
+      increaseLimit: "Obergrenze um eins erhöhen",
+      limitHelp: "Gib eine ganze Zahl von 10 bis 100 ein oder nutze +/−.",
       limitError: "Das klappt gleich: Gib als Ende bitte eine ganze Zahl von 10 bis 100 ein.",
       start: "Aufgabe starten",
       cancel: "Zurück zur Aufgabe",
@@ -265,9 +313,12 @@ footer { margin-top: 24px; }
       title: "Find the GCD!",
       intro: "Find the greatest common divisor (GCD) of two different numbers. It is the largest number that divides both numbers without a remainder.",
       instructions: "Choose the number range first. You have up to three attempts. A hint before your first answer shows the divisors of a randomly selected number and reduces your attempts to two.",
+      instructionsSummary: "How it works",
       setupTitle: "Choose the number range",
       limitLabel: "From 1 to … inclusive",
-      limitHelp: "Enter a whole number from 10 to 100.",
+      decreaseLimit: "Decrease upper limit by one",
+      increaseLimit: "Increase upper limit by one",
+      limitHelp: "Enter a whole number from 10 to 100 or use +/−.",
       limitError: "Almost there! Enter a whole number from 10 to 100 as the upper limit.",
       start: "Start problem",
       cancel: "Return to problem",
@@ -304,9 +355,12 @@ footer { margin-top: 24px; }
       title: "EBOB’u bul!",
       intro: "İki farklı sayının en büyük ortak bölenini (EBOB) bul. Bu, her iki sayıyı da kalansız bölen en büyük sayıdır.",
       instructions: "Önce sayı aralığını seç. En fazla üç deneme hakkın var. İlk cevaptan önce ipucu alırsan rastgele seçilen bir sayının bölenleri gösterilir ve deneme hakkın ikiye düşer.",
+      instructionsSummary: "Nasıl oynanır?",
       setupTitle: "Sayı aralığını seç",
       limitLabel: "1’den şu sayıya kadar (bu sayı dâhil):",
-      limitHelp: "10 ile 100 arasında bir tam sayı gir.",
+      decreaseLimit: "Üst sınırı bir azalt",
+      increaseLimit: "Üst sınırı bir artır",
+      limitHelp: "10 ile 100 arasında bir tam sayı gir veya +/− düğmelerini kullan.",
       limitError: "Az kaldı! Üst sınır için 10 ile 100 arasında bir tam sayı gir.",
       start: "Soruyu başlat",
       cancel: "Soruya dön",
@@ -343,9 +397,12 @@ footer { margin-top: 24px; }
       title: "Найди НОД!",
       intro: "Найди наибольший общий делитель (НОД) двух разных чисел. Это наибольшее число, на которое оба числа делятся без остатка.",
       instructions: "Сначала выбери диапазон чисел. У тебя до трёх попыток. Подсказка до первого ответа показывает делители случайно выбранного числа и сокращает число попыток до двух.",
+      instructionsSummary: "Как это работает",
       setupTitle: "Выбери диапазон чисел",
       limitLabel: "От 1 до … включительно",
-      limitHelp: "Введи целое число от 10 до 100.",
+      decreaseLimit: "Уменьшить верхнюю границу на один",
+      increaseLimit: "Увеличить верхнюю границу на один",
+      limitHelp: "Введи целое число от 10 до 100 или воспользуйся кнопками +/−.",
       limitError: "Всё получится! Введи для верхней границы целое число от 10 до 100.",
       start: "Начать задание",
       cancel: "Вернуться к заданию",
@@ -382,9 +439,12 @@ footer { margin-top: 24px; }
       title: "Знайди НСД!",
       intro: "Знайди найбільший спільний дільник (НСД) двох різних чисел. Це найбільше число, на яке обидва числа діляться без остачі.",
       instructions: "Спочатку вибери діапазон чисел. У тебе до трьох спроб. Підказка до першої відповіді показує дільники випадково вибраного числа та скорочує кількість спроб до двох.",
+      instructionsSummary: "Як це працює",
       setupTitle: "Вибери діапазон чисел",
       limitLabel: "Від 1 до … включно",
-      limitHelp: "Введи ціле число від 10 до 100.",
+      decreaseLimit: "Зменшити верхню межу на одиницю",
+      increaseLimit: "Збільшити верхню межу на одиницю",
+      limitHelp: "Введи ціле число від 10 до 100 або скористайся кнопками +/−.",
       limitError: "Усе вийде! Введи для верхньої межі ціле число від 10 до 100.",
       start: "Почати завдання",
       cancel: "Повернутися до завдання",
@@ -421,9 +481,12 @@ footer { margin-top: 24px; }
       title: "أوجد القاسم المشترك الأكبر!",
       intro: "أوجد القاسم المشترك الأكبر لعددين مختلفين. وهو أكبر عدد يقسم كلا العددين دون باقٍ.",
       instructions: "اختر مجال الأعداد أولًا. لديك ثلاث محاولات كحد أقصى. إذا طلبت تلميحًا قبل إجابتك الأولى، فستظهر قواسم عدد مختار عشوائيًا ويصبح لديك محاولتان فقط.",
+      instructionsSummary: "طريقة اللعب",
       setupTitle: "اختر مجال الأعداد",
       limitLabel: "من 1 إلى العدد التالي، شاملًا الطرفين:",
-      limitHelp: "أدخل عددًا صحيحًا من 10 إلى 100.",
+      decreaseLimit: "تقليل الحد الأعلى بمقدار واحد",
+      increaseLimit: "زيادة الحد الأعلى بمقدار واحد",
+      limitHelp: "أدخل عددًا صحيحًا من 10 إلى 100 أو استخدم الزرين +/−.",
       limitError: "ستنجح! أدخل للحد الأعلى عددًا صحيحًا من 10 إلى 100.",
       start: "ابدأ المسألة",
       cancel: "العودة إلى المسألة",
@@ -505,6 +568,14 @@ footer { margin-top: 24px; }
     if (!/^[0-9]+$/.test(normalized)) return null;
     const n = Number(normalized);
     return Number.isSafeInteger(n) ? n : null;
+  }
+
+  function adjustLimit(step) {
+    const current = integerFrom($("limit").value);
+    const next = Math.min(100, Math.max(10, (current ?? 10) + step));
+    $("limit").value = String(next);
+    setupError = false;
+    renderErrors();
   }
 
   function gcd(a, b) {
@@ -622,11 +693,15 @@ footer { margin-top: 24px; }
   function renderDynamic() {
     if (task) {
       $("rangeInfo").textContent = t("range", { max });
+      const remaining = Math.max(0, maxAttempts - attempts);
       $("attemptInfo").textContent = t("attempts", {
         current: attempts,
         total: maxAttempts,
-        remaining: Math.max(0, maxAttempts - attempts)
+        remaining
       });
+      for (const [index, segment] of Array.from($("attemptMeter").children).entries()) {
+        segment.classList.toggle("available", index < remaining);
+      }
     }
 
     $("answer").disabled = finished;
@@ -658,6 +733,7 @@ footer { margin-top: 24px; }
       languageLabel: "language",
       title: "title",
       intro: "intro",
+      instructionsSummary: "instructionsSummary",
       instructions: "instructions",
       setupTitle: "setupTitle",
       limitLabel: "limitLabel",
@@ -676,6 +752,8 @@ footer { margin-top: 24px; }
     for (const [id, key] of Object.entries(labels)) {
       $(id).textContent = t(key);
     }
+    $("limitDecrease").setAttribute("aria-label", t("decreaseLimit"));
+    $("limitIncrease").setAttribute("aria-label", t("increaseLimit"));
     renderDynamic();
   }
 
@@ -731,6 +809,9 @@ footer { margin-top: 24px; }
     translate();
     saveSettings();
   });
+
+  $("limitDecrease").addEventListener("click", () => adjustLimit(-1));
+  $("limitIncrease").addEventListener("click", () => adjustLimit(1));
 
   $("setupForm").addEventListener("submit", event => {
     event.preventDefault();
