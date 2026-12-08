@@ -51,7 +51,7 @@
 
 /* Grundlayout und Typografie */
 * { box-sizing: border-box; }
-html { font-size: 18px; }
+html { font-size: 18px; scroll-padding-top: calc(var(--header-height, 80px) + 12px); }
 body {
   margin: 0;
   background: var(--bg);
@@ -60,9 +60,14 @@ body {
   line-height: 1.6;
 }
 main { max-width: 1000px; margin: auto; padding: 32px 24px 56px; }
-header { margin-bottom: 28px; }
-.preferences { display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-end; }
-.preferences > div { flex: 1 1 190px; max-width: 260px; }
+.site-header { position: sticky; top: 0; z-index: 10; background: var(--panel); border-bottom: 1px solid var(--line); }
+.header-inner { max-width: 1000px; margin: auto; padding: 10px 24px; display: flex; direction: ltr; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 750; line-height: 1.25; }
+.brand-icon { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 12px; color: var(--on-accent); background: var(--accent); font-size: 1.3rem; }
+.header-controls { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.header-controls select { width: auto; max-width: 150px; }
+.header-controls button { min-width: 52px; padding-inline: 10px; font-size: 1.3rem; }
+.introduction { margin-bottom: 28px; }
 h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.12; letter-spacing: -.035em; margin: 36px 0 16px; }
 h2 { font-size: clamp(1.25rem, 3vw, 1.5rem); line-height: 1.3; margin: 0 0 16px; }
 h3 { font-size: 1.05rem; margin: 20px 0 8px; }
@@ -192,8 +197,7 @@ input:disabled { opacity: 1; background: var(--soft); color: var(--text); }
 footer { margin-top: 24px; }
 @media (max-width: 600px) {
   main { padding: 20px 16px 40px; }
-  .preferences { justify-content: stretch; }
-  .preferences > div { flex-basis: 150px; max-width: none; }
+  .header-inner { padding-inline: 16px; }
   h1 { margin-top: 28px; }
   .numbers { gap: 12px; }
 }
@@ -203,36 +207,31 @@ footer { margin-top: 24px; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="preferences">
-      <div>
-        <label id="languageLabel" for="language"></label>
-        <select id="language">
-          <option value="de" lang="de">Deutsch</option>
-          <option value="en" lang="en">English</option>
-          <option value="tr" lang="tr">Türkçe</option>
-          <option value="ru" lang="ru">Русский</option>
-          <option value="uk" lang="uk">Українська</option>
-          <option value="ar" lang="ar" dir="rtl">العربية</option>
-        </select>
-      </div>
-      <div>
-        <label id="themeLabel" for="theme"></label>
-        <select id="theme">
-          <option id="themeSystem" value="system"></option>
-          <option id="themeLight" value="light"></option>
-          <option id="themeDark" value="dark"></option>
-        </select>
-      </div>
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">∩</span><span id="headerTitle" dir="auto"></span></div>
+    <div class="header-controls">
+      <select id="language" dir="auto" aria-label="Sprache">
+        <option value="de" lang="de">Deutsch</option>
+        <option value="en" lang="en">English</option>
+        <option value="tr" lang="tr">Türkçe</option>
+        <option value="ru" lang="ru">Русский</option>
+        <option value="uk" lang="uk">Українська</option>
+        <option value="ar" lang="ar" dir="rtl">العربية</option>
+      </select>
+      <button id="theme" class="secondary" type="button" aria-label="Zum Dunkelmodus wechseln"><span id="themeIcon" aria-hidden="true">☾</span></button>
     </div>
+  </div>
+</header>
+<main>
+  <div class="introduction">
     <h1 id="title"></h1>
     <p id="intro" class="intro"></p>
     <details class="instructions">
       <summary id="instructionsSummary"></summary>
       <p id="instructions" class="hint"></p>
     </details>
-  </header>
+  </div>
 
   <section id="setup" class="card" aria-labelledby="setupTitle">
     <h2 id="setupTitle"></h2>
@@ -313,10 +312,8 @@ footer { margin-top: 24px; }
   const texts = {
     de: {
       language: "Sprache",
-      theme: "Darstellung",
-      themeSystem: "Systemeinstellung",
-      themeLight: "Hell",
-      themeDark: "Dunkel",
+      themeToLight: "Zum Hellmodus wechseln",
+      themeToDark: "Zum Dunkelmodus wechseln",
       title: "Finde den ggT!",
       intro: "Finde zu zwei verschiedenen Zahlen den grössten gemeinsamen Teiler (ggT). Das ist die grösste Zahl, durch die sich beide Zahlen ohne Rest teilen lassen.",
       instructions: "Wähle zuerst den Zahlenbereich. Du hast bis zu drei Versuche. Ein Tipp vor der ersten Antwort zeigt die Teiler einer zufällig gewählten Zahl und reduziert die Zahl der Versuche auf zwei.",
@@ -355,14 +352,12 @@ footer { margin-top: 24px; }
       commonDivisors: "Gemeinsame Teiler – aufsteigend:",
       next: "Neue Aufgabe",
       changeRange: "Zahlenbereich ändern",
-      privacy: "Ohne Anmeldung, ohne Töne, ohne Internet. Sprache und Bereichsende werden nach Möglichkeit auf diesem Gerät gespeichert, die Darstellung nur für diesen Tab. Antworten werden nicht gespeichert."
+      privacy: "Ohne Anmeldung, ohne Töne, ohne Internet. Sprache und Bereichsende werden nach Möglichkeit auf diesem Gerät gespeichert. Antworten und Darstellung werden nicht gespeichert."
     },
     en: {
       language: "Language",
-      theme: "Appearance",
-      themeSystem: "System setting",
-      themeLight: "Light",
-      themeDark: "Dark",
+      themeToLight: "Switch to light mode",
+      themeToDark: "Switch to dark mode",
       title: "Find the GCD!",
       intro: "Find the greatest common divisor (GCD) of two different numbers. It is the largest number that divides both numbers without a remainder.",
       instructions: "Choose the number range first. You have up to three attempts. A hint before your first answer shows the divisors of a randomly selected number and reduces your attempts to two.",
@@ -401,14 +396,12 @@ footer { margin-top: 24px; }
       commonDivisors: "Common divisors, in ascending order:",
       next: "New problem",
       changeRange: "Change number range",
-      privacy: "No sign-in, sounds, or internet required. The language and upper limit may be saved on this device; the appearance is saved only for this tab. Answers are not saved."
+      privacy: "No sign-in, sounds, or internet required. The language and upper limit may be saved on this device. Answers and appearance are not saved."
     },
     tr: {
       language: "Dil",
-      theme: "Görünüm",
-      themeSystem: "Sistem ayarı",
-      themeLight: "Açık",
-      themeDark: "Koyu",
+      themeToLight: "Açık temaya geç",
+      themeToDark: "Koyu temaya geç",
       title: "EBOB’u bul!",
       intro: "İki farklı sayının en büyük ortak bölenini (EBOB) bul. Bu, her iki sayıyı da kalansız bölen en büyük sayıdır.",
       instructions: "Önce sayı aralığını seç. En fazla üç deneme hakkın var. İlk cevaptan önce ipucu alırsan rastgele seçilen bir sayının bölenleri gösterilir ve deneme hakkın ikiye düşer.",
@@ -447,14 +440,12 @@ footer { margin-top: 24px; }
       commonDivisors: "Küçükten büyüğe ortak bölenler:",
       next: "Yeni soru",
       changeRange: "Sayı aralığını değiştir",
-      privacy: "Kayıt, ses veya internet gerekmez. Dil ve üst sınır mümkünse bu cihazda, görünüm ise yalnızca bu sekme için saklanır. Cevaplar saklanmaz."
+      privacy: "Kayıt, ses veya internet gerekmez. Dil ve üst sınır mümkünse bu cihazda saklanır. Cevaplar ve görünüm saklanmaz."
     },
     ru: {
       language: "Язык",
-      theme: "Оформление",
-      themeSystem: "Как в системе",
-      themeLight: "Светлое",
-      themeDark: "Тёмное",
+      themeToLight: "Включить светлую тему",
+      themeToDark: "Включить тёмную тему",
       title: "Найди НОД!",
       intro: "Найди наибольший общий делитель (НОД) двух разных чисел. Это наибольшее число, на которое оба числа делятся без остатка.",
       instructions: "Сначала выбери диапазон чисел. У тебя до трёх попыток. Подсказка до первого ответа показывает делители случайно выбранного числа и сокращает число попыток до двух.",
@@ -493,14 +484,12 @@ footer { margin-top: 24px; }
       commonDivisors: "Все общие делители по возрастанию:",
       next: "Новое задание",
       changeRange: "Изменить диапазон",
-      privacy: "Без регистрации, звуков и интернета. Язык и верхняя граница по возможности сохраняются на этом устройстве, оформление — только для этой вкладки. Ответы не сохраняются."
+      privacy: "Без регистрации, звуков и интернета. Язык и верхняя граница по возможности сохраняются на этом устройстве. Ответы и оформление не сохраняются."
     },
     uk: {
       language: "Мова",
-      theme: "Оформлення",
-      themeSystem: "Як у системі",
-      themeLight: "Світле",
-      themeDark: "Темне",
+      themeToLight: "Увімкнути світлу тему",
+      themeToDark: "Увімкнути темну тему",
       title: "Знайди НСД!",
       intro: "Знайди найбільший спільний дільник (НСД) двох різних чисел. Це найбільше число, на яке обидва числа діляться без остачі.",
       instructions: "Спочатку вибери діапазон чисел. У тебе до трьох спроб. Підказка до першої відповіді показує дільники випадково вибраного числа та скорочує кількість спроб до двох.",
@@ -539,14 +528,12 @@ footer { margin-top: 24px; }
       commonDivisors: "Усі спільні дільники за зростанням:",
       next: "Нове завдання",
       changeRange: "Змінити діапазон",
-      privacy: "Без реєстрації, звуків та інтернету. Мова та верхня межа за можливості зберігаються на цьому пристрої, оформлення — лише для цієї вкладки. Відповіді не зберігаються."
+      privacy: "Без реєстрації, звуків та інтернету. Мова та верхня межа за можливості зберігаються на цьому пристрої. Відповіді та оформлення не зберігаються."
     },
     ar: {
       language: "اللغة",
-      theme: "المظهر",
-      themeSystem: "إعداد النظام",
-      themeLight: "فاتح",
-      themeDark: "داكن",
+      themeToLight: "التبديل إلى الوضع الفاتح",
+      themeToDark: "التبديل إلى الوضع الداكن",
       title: "أوجد القاسم المشترك الأكبر!",
       intro: "أوجد القاسم المشترك الأكبر لعددين مختلفين. وهو أكبر عدد يقسم كلا العددين دون باقٍ.",
       instructions: "اختر مجال الأعداد أولًا. لديك ثلاث محاولات كحد أقصى. إذا طلبت تلميحًا قبل إجابتك الأولى، فستظهر قواسم عدد مختار عشوائيًا ويصبح لديك محاولتان فقط.",
@@ -585,14 +572,13 @@ footer { margin-top: 24px; }
       commonDivisors: "جميع القواسم المشتركة بترتيب تصاعدي:",
       next: "مسألة جديدة",
       changeRange: "تغيير مجال الأعداد",
-      privacy: "دون تسجيل أو أصوات أو إنترنت. تُحفظ اللغة والحد الأعلى على هذا الجهاز إن أمكن، ويُحفظ المظهر لعلامة التبويب هذه فقط. لا تُحفظ الإجابات."
+      privacy: "دون تسجيل أو أصوات أو إنترنت. تُحفظ اللغة والحد الأعلى على هذا الجهاز إن أمكن. لا تُحفظ الإجابات أو إعدادات المظهر."
     }
   };
 
   // Sprache und Zahlenbereich werden unabhängig von Antworten lokal gespeichert.
   const $ = id => document.getElementById(id);
   const storageKey = "finde-den-ggt-settings-v2";
-  const themeStorageKey = "finde-den-ggt-theme";
   let saved = {};
   try {
     const data = JSON.parse(localStorage.getItem(storageKey) || "{}");
@@ -618,29 +604,31 @@ footer { margin-top: 24px; }
   $("limit").value = max === null ? "" : String(max);
   $("language").value = lang;
 
-  // Die Designwahl gilt nur für den aktuellen Tab; ohne Auswahl gilt das System.
-  function applyTheme(theme) {
-    if (theme === "light" || theme === "dark") {
-      document.documentElement.dataset.theme = theme;
-    } else {
-      delete document.documentElement.dataset.theme;
-      theme = "system";
-    }
-    $("theme").value = theme;
-  }
-
-  try {
-    applyTheme(sessionStorage.getItem(themeStorageKey));
-  } catch (_) {
-    // Bei gesperrtem Speicher bleibt die Umschaltung bis zum Neuladen nutzbar.
-    applyTheme("system");
-  }
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  let chosenTheme = null;
 
   function t(key, values = {}) {
     return texts[lang][key].replace(/\{(\w+)\}/g, (_, name) =>
       "\u2068" + String(values[name]) + "\u2069"
     );
   }
+
+  // Ohne manuelle Auswahl folgt die Darstellung dem System.
+  function updateThemeButton() {
+    const dark = chosenTheme ? chosenTheme === "dark" : systemTheme.matches;
+    const label = t(dark ? "themeToLight" : "themeToDark");
+    $("theme").setAttribute("aria-label", label);
+    $("theme").title = label;
+    $("themeIcon").textContent = dark ? "☀" : "☾";
+  }
+
+  function updateHeaderHeight() {
+    document.documentElement.style.setProperty("--header-height", `${$("siteHeader").offsetHeight}px`);
+  }
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(updateHeaderHeight).observe($("siteHeader"));
+  }
+  window.addEventListener("resize", updateHeaderHeight);
 
   function saveSettings() {
     try {
@@ -821,11 +809,7 @@ footer { margin-top: 24px; }
     document.title = t("title");
 
     const labels = {
-      languageLabel: "language",
-      themeLabel: "theme",
-      themeSystem: "themeSystem",
-      themeLight: "themeLight",
-      themeDark: "themeDark",
+      headerTitle: "title",
       title: "title",
       intro: "intro",
       instructionsSummary: "instructionsSummary",
@@ -847,6 +831,9 @@ footer { margin-top: 24px; }
     for (const [id, key] of Object.entries(labels)) {
       $(id).textContent = t(key);
     }
+    $("language").setAttribute("aria-label", t("language"));
+    updateThemeButton();
+    updateHeaderHeight();
     $("limitDecrease").setAttribute("aria-label", t("decreaseLimit"));
     $("limitIncrease").setAttribute("aria-label", t("increaseLimit"));
     renderDynamic();
@@ -900,16 +887,14 @@ footer { margin-top: 24px; }
   }
 
   // Ereignisse für Einstellungen und Übungsablauf.
-  $("theme").addEventListener("change", () => {
-    const theme = $("theme").value;
-    applyTheme(theme);
-    try {
-      if (theme === "system") sessionStorage.removeItem(themeStorageKey);
-      else sessionStorage.setItem(themeStorageKey, theme);
-    } catch (_) {
-      // Die Darstellung kann auch ohne Sitzungsspeicher geändert werden.
-    }
+  $("theme").addEventListener("click", () => {
+    const dark = chosenTheme ? chosenTheme === "dark" : systemTheme.matches;
+    chosenTheme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = chosenTheme;
+    updateThemeButton();
   });
+  if (systemTheme.addEventListener) systemTheme.addEventListener("change", updateThemeButton);
+  else systemTheme.addListener(updateThemeButton);
 
   $("language").addEventListener("change", () => {
     lang = $("language").value;
