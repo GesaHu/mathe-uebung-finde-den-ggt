@@ -718,7 +718,7 @@ footer { margin-top: 24px; }
     const listContainer = $("clueLists");
     listContainer.replaceChildren();
 
-    if (!task || clues.length === 0 || lastOutcome === "correct") {
+    if (!task || clues.length === 0 || finished) {
       box.hidden = true;
       return;
     }
