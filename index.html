@@ -209,7 +209,7 @@ footer { margin-top: 24px; }
 <body>
 <header class="site-header" id="siteHeader">
   <div class="header-inner">
-    <div class="brand"><span class="brand-icon" aria-hidden="true">∩</span><span id="headerTitle" dir="auto"></span></div>
+    <div class="brand"><span class="brand-icon" aria-hidden="true">÷</span><span id="headerTitle" dir="auto"></span></div>
     <div class="header-controls">
       <select id="language" dir="auto" aria-label="Sprache">
         <option value="de" lang="de">Deutsch</option>
@@ -314,6 +314,7 @@ footer { margin-top: 24px; }
       language: "Sprache",
       themeToLight: "Zum Hellmodus wechseln",
       themeToDark: "Zum Dunkelmodus wechseln",
+      headerTitle: "Der größte gemeinsame Teiler",
       title: "Finde den ggT!",
       intro: "Finde zu zwei verschiedenen Zahlen den grössten gemeinsamen Teiler (ggT). Das ist die grösste Zahl, durch die sich beide Zahlen ohne Rest teilen lassen.",
       instructions: "Wähle zuerst den Zahlenbereich. Du hast bis zu drei Versuche. Ein Tipp vor der ersten Antwort zeigt die Teiler einer zufällig gewählten Zahl und reduziert die Zahl der Versuche auf zwei.",
@@ -358,6 +359,7 @@ footer { margin-top: 24px; }
       language: "Language",
       themeToLight: "Switch to light mode",
       themeToDark: "Switch to dark mode",
+      headerTitle: "The greatest common divisor",
       title: "Find the GCD!",
       intro: "Find the greatest common divisor (GCD) of two different numbers. It is the largest number that divides both numbers without a remainder.",
       instructions: "Choose the number range first. You have up to three attempts. A hint before your first answer shows the divisors of a randomly selected number and reduces your attempts to two.",
@@ -402,6 +404,7 @@ footer { margin-top: 24px; }
       language: "Dil",
       themeToLight: "Açık temaya geç",
       themeToDark: "Koyu temaya geç",
+      headerTitle: "En büyük ortak bölen",
       title: "EBOB’u bul!",
       intro: "İki farklı sayının en büyük ortak bölenini (EBOB) bul. Bu, her iki sayıyı da kalansız bölen en büyük sayıdır.",
       instructions: "Önce sayı aralığını seç. En fazla üç deneme hakkın var. İlk cevaptan önce ipucu alırsan rastgele seçilen bir sayının bölenleri gösterilir ve deneme hakkın ikiye düşer.",
@@ -446,6 +449,7 @@ footer { margin-top: 24px; }
       language: "Язык",
       themeToLight: "Включить светлую тему",
       themeToDark: "Включить тёмную тему",
+      headerTitle: "Наибольший общий делитель",
       title: "Найди НОД!",
       intro: "Найди наибольший общий делитель (НОД) двух разных чисел. Это наибольшее число, на которое оба числа делятся без остатка.",
       instructions: "Сначала выбери диапазон чисел. У тебя до трёх попыток. Подсказка до первого ответа показывает делители случайно выбранного числа и сокращает число попыток до двух.",
@@ -490,6 +494,7 @@ footer { margin-top: 24px; }
       language: "Мова",
       themeToLight: "Увімкнути світлу тему",
       themeToDark: "Увімкнути темну тему",
+      headerTitle: "Найбільший спільний дільник",
       title: "Знайди НСД!",
       intro: "Знайди найбільший спільний дільник (НСД) двох різних чисел. Це найбільше число, на яке обидва числа діляться без остачі.",
       instructions: "Спочатку вибери діапазон чисел. У тебе до трьох спроб. Підказка до першої відповіді показує дільники випадково вибраного числа та скорочує кількість спроб до двох.",
@@ -534,6 +539,7 @@ footer { margin-top: 24px; }
       language: "اللغة",
       themeToLight: "التبديل إلى الوضع الفاتح",
       themeToDark: "التبديل إلى الوضع الداكن",
+      headerTitle: "القاسم المشترك الأكبر",
       title: "أوجد القاسم المشترك الأكبر!",
       intro: "أوجد القاسم المشترك الأكبر لعددين مختلفين. وهو أكبر عدد يقسم كلا العددين دون باقٍ.",
       instructions: "اختر مجال الأعداد أولًا. لديك ثلاث محاولات كحد أقصى. إذا طلبت تلميحًا قبل إجابتك الأولى، فستظهر قواسم عدد مختار عشوائيًا ويصبح لديك محاولتان فقط.",
@@ -809,7 +815,7 @@ footer { margin-top: 24px; }
     document.title = t("title");
 
     const labels = {
-      headerTitle: "title",
+      headerTitle: "headerTitle",
       title: "title",
       intro: "intro",
       instructionsSummary: "instructionsSummary",
