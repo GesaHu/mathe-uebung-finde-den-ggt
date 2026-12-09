@@ -1128,9 +1128,9 @@ footer { margin-top: 24px; }
         block: "start"
       });
     } else if (lastOutcome === "wrong") {
-      const clueTitle = $("clueTitle");
-      clueTitle.focus({ preventScroll: true });
-      clueTitle.scrollIntoView({
+      const resultTitle = $("resultTitle");
+      resultTitle.focus({ preventScroll: true });
+      resultTitle.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"
           : "smooth",
